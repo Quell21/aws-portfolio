@@ -10,3 +10,6 @@ curl -s -H "X-aws-ec2-metadata-token: $(curl -s -X PUT \
   -H 'X-aws-ec2-metadata-token-ttl-seconds: 21600')" \
   http://169.254.169.254/latest/meta-data/instance-id
 
+# Key Pair #
+- When creating a key pair be sure to only allow myself to read it by using "chmod 400 and path to file with file name"
+- 400 means only read only for me no one else can access or read the file
