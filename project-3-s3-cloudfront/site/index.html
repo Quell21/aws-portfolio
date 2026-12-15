@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quell Fitts | Cloud Engineer</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; color: #222; line-height: 1.6; }
+    header { background: #232f3e; color: #fff; padding: 40px 20px; text-align: center; }
+    header a { color: #ff9900; margin: 0 10px; text-decoration: none; }
+    section { max-width: 900px; margin: auto; padding: 30px 20px; }
+    h2 { border-bottom: 3px solid #ff9900; padding-bottom: 5px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 20px; }
+    .tags span { background: #eef; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; }
+    footer { text-align: center; padding: 20px; background: #f4f4f4; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Quell Fitts</h1>
+    <p>Cloud Engineer | AWS</p>
+    <a href="https://github.com/Quell21/aws-portfolio">GitHub</a>
+    <a href="https://linkedin.com/in/jaquellfitts">LinkedIn</a>
+    <a href="resume.pdf">Résumé</a>
+  </header>
+
+  <section id="about">
+    <h2>About Me</h2>
+    <p>I'm a Cloud Solutions Engineer with over 8 years of experience in cloud technologies, infrastructure deployment, security, and enterprise solutions. My background includes AWS, CloudFormation, network security, and identity management technologies such as SAML/SSO. Previously AWS Certified Solutions Architect – Associate certified, I'm currently preparing to recertify in 2027 while building hands-on AWS projects focused on cloud architecture, networking, security, and highly available infrastructure. My goal is to continue expanding my technical expertise and transition into an AWS-focused Cloud Engineer or infrastructure engineering role.</p>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Secure Static Website</h3>
+        <p>This site: a private S3 bucket served only through CloudFront (OAC) with HTTPS.</p>
+        <div class="tags"><span>S3</span><span>CloudFront</span><span>Route 53</span><span>ACM</span></div>
+        <p><a href="https://github.com/[username]/aws-portfolio">View README →</a></p>
+      </div>
+      <div class="card">
+        <h3>Highly Available Web Tier</h3>
+        <p>EC2 web servers behind an Application Load Balancer with an Auto Scaling group
+        across multiple Availability Zones and health checks.</p>
+        <div class="tags"><span>EC2</span><span>ALB</span><span>Auto Scaling</span></div>
+        <p><a href="https://github.com/[username]/aws-portfolio">View README →</a></p>
+      </div>
+      <div class="card">
+        <h3>Secure AWS Account Foundation</h3>
+        <p>MFA on the root account, IAM users, groups and roles with least privilege, and budget alerts.</p>
+        <div class="tags"><span>IAM</span><span>Budgets</span><span>MFA</span></div>
+        <p><a href="https://github.com/[username]/aws-portfolio">View README →</a></p>
+      </div>
+      <div class="card">
+        <h3>Coming soon: 2-tier app with VPC + RDS</h3>
+        <p>Custom VPC, private subnets, RDS, ALB/ASG, built as code with Terraform.</p>
+        <div class="tags"><span>VPC</span><span>RDS</span><span>Terraform</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <p><strong>AWS:</strong> IAM, EC2, ALB, Auto Scaling, S3, CloudFront, Route 53, ACM, CloudWatch<br>
+    <strong>Tools:</strong> AWS CLI, PowerShell, Git/GitHub<br>
+    <strong>Learning:</strong> Terraform, Lambda, DynamoDB, Docker/ECS</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>jfitts2017@outlook.com · <a href="https://linkedin.com/in/jaquellfitts">LinkedIn</a></p>
+  </section>
+
+  <footer>Hosted on AWS: S3 + CloudFront</footer>
+</body>
+</html>
