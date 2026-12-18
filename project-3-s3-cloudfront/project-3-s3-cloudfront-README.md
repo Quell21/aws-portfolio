@@ -130,7 +130,7 @@ aws cloudfront create-invalidation --distribution-id <DISTRIBUTION_ID> --paths "
 ## Testing
 | Test | Result |
 |---|---|
-| `https://[your-distribution-id].cloudfront.net` loads with 🔒 | ✅ |
+| https://d54xuk211je57.cloudfront.net/ loads with 🔒 | ✅ |
 | `http://` redirects to `https://` | ✅ |
 | Direct S3 URL returns **403** (bucket is private) | ✅ |
 
