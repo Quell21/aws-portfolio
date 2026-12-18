@@ -1,6 +1,6 @@
 # Project 3 – Secure Static Website (S3 + CloudFront)
 
-🌐 **Live site:** https://[your-distribution-id].cloudfront.net
+🌐 **Live site:** https://d54xuk211je57.cloudfront.net/
 
 A static portfolio website hosted in a **private S3 bucket** and delivered globally over **HTTPS** through **Amazon CloudFront**. The bucket can only be read by CloudFront using **Origin Access Control (OAC)**. Visitors cannot bypass CloudFront to reach S3 directly.
 
