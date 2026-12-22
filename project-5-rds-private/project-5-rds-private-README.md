@@ -61,6 +61,51 @@ Private route table ──► S3 Gateway Endpoint (package repos, free)
 
 ---
 
+## VPC Endpoints: Private Access Without a NAT Gateway
+
+My test instance lives in a **private subnet** with no internet route. To use Session Manager, it has to reach the Systems Manager service privately, so I created **3 interface endpoints** plus **1 gateway endpoint**.
+
+| Endpoint | Type | Why it's needed |
+|---|---|---|
+| `com.amazonaws.us-east-1.ssm` | Interface | Core Systems Manager API: registers the instance and handles commands and Parameter Store calls |
+| `com.amazonaws.us-east-1.ssmmessages` | Interface | Opens the actual Session Manager shell channel |
+| `com.amazonaws.us-east-1.ec2messages` | Interface | Lets the SSM Agent send and receive messages with the service |
+| `com.amazonaws.us-east-1.s3` | Gateway | Lets `dnf` download packages from the Amazon Linux repos in S3 (free) |
+
+**Interface endpoint settings:**
+- **VPC:** `aws-portfolio-vpc`, placed in the **private subnets**
+- **Security group:** `ssm-endpoint-sg` (inbound **443 from `web-sg`**)
+- **Private DNS:** enabled, so the normal service names resolve to private IPs inside my VPC
+- **VPC settings:** DNS hostnames and DNS resolution both turned on (required for private DNS)
+
+> All three interface endpoints are required. If any one is missing, the instance either never shows up in Session Manager or the session fails to open.
+
+### Why I chose "AWS services" in the endpoint console
+
+The *Create endpoint* page offers several categories. Here is why I picked **AWS services** and not the others:
+
+| Option | What it's for | Why not (or why) |
+|---|---|---|
+| **AWS services** ✅ | Private connections to AWS-owned services like SSM and S3 | SSM, SSM Messages, EC2 Messages and S3 are all AWS services, so this is the correct category |
+| **EC2 Instance Connect Endpoint** | SSH/RDP into private instances through an endpoint, without a public IP | A valid alternative, but it uses **SSH on port 22 with keys** and needs security group rules for 22. Session Manager needs **no open inbound ports and no keys**, and logs sessions through IAM, so it's the more locked-down choice |
+| **PrivateLink Ready partner services** | Third-party SaaS products offered through PrivateLink | Not an AWS service, not needed |
+| **AWS Marketplace services** | Services bought through the Marketplace | Not needed |
+| **Endpoint services (NLB/GWLB)** | Connecting to a service another account or team publishes behind a load balancer | Used for custom or shared services, not AWS-owned ones |
+
+**Session Manager vs. EC2 Instance Connect Endpoint at a glance:**
+
+| | Session Manager (what I used) | EC2 Instance Connect Endpoint |
+|---|---|---|
+| Inbound ports on the instance | None | 22 (SSH) or 3389 (RDP) |
+| Keys | None, access controlled by IAM | SSH key or a temporary pushed key |
+| Cost | Interface endpoints ~$0.01/hour each (cheaper than running a NAT Gateway just for this) | No hourly charge |
+| Auditing | Sessions can be logged to CloudWatch or S3 | CloudTrail records the connection, not the commands |
+| Also gives me | Parameter Store access over the same `ssm` endpoint | Shell access only |
+
+**Cost note:** interface endpoints are billed by the hour, so I deleted the 3 SSM endpoints after testing. The S3 gateway endpoint is free and stays.
+
+---
+
 ## Connecting to the Database
 
 Install the client (MariaDB's client works with MySQL):
@@ -80,7 +125,7 @@ mysql -h <rds-endpoint> -u admin -p"$(aws ssm get-parameter \
 
 > ⚠️ **Security note:** This keeps the password out of my scripts and repo, but it still appears on the command line (visible in the process list). For production I would let `-p` prompt for it, use a MySQL option file with locked-down permissions, or use **IAM database authentication** / **Secrets Manager** with rotation.
 
-Test SQL:
+Test SQL (a quick check that I could create, write and read data):
 ```sql
 CREATE DATABASE portfolio;
 USE portfolio;
@@ -88,6 +133,14 @@ CREATE TABLE visitors (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50), visi
 INSERT INTO visitors (name) VALUES ('Quell');
 SELECT * FROM visitors;
 ```
+
+| Command | What it does |
+|---|---|
+| `CREATE DATABASE portfolio;` | Creates a new database (a container for tables) |
+| `USE portfolio;` | Switches into that database |
+| `CREATE TABLE visitors (...)` | Creates a table with columns: an auto-numbered `id`, a `name`, and a `visited_at` time that fills in automatically |
+| `INSERT INTO visitors (name) VALUES ('Quell');` | Adds one row |
+| `SELECT * FROM visitors;` | Reads every row back, proving the write worked |
 
 ---
 
@@ -116,7 +169,7 @@ SELECT * FROM visitors;
 | 4 | `dnf install` timed out reaching the Amazon Linux repos in S3 | The VPC had a **separate custom private route table** (not the main one). The S3 gateway endpoint route lived on it, but my private subnets weren't associated with it, so they fell back to the main route table | Found the route table holding the `pl-… → vpce-…` route and **associated the private subnets** with it |
 | 5 | `mysql: command not found` | The package installs the client as `mariadb` | Used `mariadb` / confirmed with `rpm -ql mariadb105` |
 | 6 | Socket error | `-h` endpoint missing (new Session Manager shell, empty variable) | Re-set the endpoint variable and checked it with `echo` |
-| 7 | Access denied after restoring the rule | Login issue, not network | Used the Parameter Store command and checked the master username |
+| 7 | Access denied after restoring the rule | Login issue, not network (password typed at the `-p` prompt) | Re-ran the Parameter Store login command and got back in |
 
 ---
 
